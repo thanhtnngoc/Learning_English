@@ -414,13 +414,16 @@ body.gfocus .top,body.gfocus .tabs,body.gfocus #ga .hint{display:none}
 :root[data-theme="dark"] .dg svg [fill="#4e2c1d"]{fill:#e8b36a}
 :root[data-theme="dark"] .dg svg [fill="#aeb4be"]{fill:#0f172a}
 :root[data-theme="dark"] .dg svg [fill="#4b5563"]{fill:#000}
+.opt.vh{opacity:0;pointer-events:none}
+.opt.vdp{animation:vdrop .45s ease-out both}
+@keyframes vdrop{from{opacity:0;transform:translateY(-26px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
 <main>
  <div class="top"><h1>📚 Learning English</h1><div class="vw"><button class="vp" id="vp" title="Settings" aria-label="Settings" style="width:36px;height:36px;padding:0;border-radius:50%;font-size:18px">⚙️</button><div class="vb" id="vb"><div class="vr"><label>Accent</label><div class="seg"><button data-a="en-GB" title="British English">UK</button><button data-a="en-US" title="American English">US</button></div></div><div class="vr"><label>Speed</label><input type="range" id="spd" min="0.5" max="1.2" step="0.05" title="Speaking speed"><span id="spv"></span></div><div class="vr"><label>Theme</label><button class="lg" id="th">☀️ Light</button></div><div class="vr"><label>Data</label><button class="lg" id="rs" title="Reset">↺ Reset</button><button class="lg" id="rsf" title="Full reset">🗑 Full reset</button></div><div class="vr" id="acr" style="display:none"><label>Account</label><span id="acn" style="flex:1;min-width:0;font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis"></span><button class="lg" id="lo">Log out</button></div></div></div></div>
  <div class="tabs"><button data-t="f"><span>🃏</span>Cards</button><button data-t="g"><span>🎮</span>Games</button><button data-t="n"><span>🌱</span>Garden</button><button data-t="a"><span>📖</span>Word List</button></div>
- <div id="qp" style="display:none"><div class="gh qh"><button class="btn l" id="qb" style="flex:none;padding:6px 12px">← Back</button><b>🎯 Quiz</b><span class="cur" id="rbw" style="display:none"><button class="btn l rb" id="rb1"></button><button class="btn l rb" id="rb2"></button></span></div><div class="qr"><span class="chip" id="st">🔥 0</span><span class="chip" id="xp">0 XP</span><div class="bar"><i id="pb"></i></div></div><div class="sub" id="ps"></div></div>
+ <div id="qp" style="display:none"><div class="gh qh"><button class="btn l" id="qb" style="flex:none;padding:6px 12px">← Back</button><b>🎯 Quiz</b><span class="cur" id="rbw" style="display:none"><button class="btn l rb" id="rb1"></button><button class="btn l rb" id="rb2"></button><button class="btn l rb" id="rb3"></button></span></div><div class="qr"><span class="chip" id="st">🔥 0</span><span class="chip" id="xp">0 XP</span><div class="bar"><i id="pb"></i></div></div><div class="sub" id="ps"></div></div>
  <div id="v"></div>
 </main>
 <div class="au" id="auth"><form class="aub" id="af"><h2>📚 Learning English</h2><input id="au" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Username"><input id="ap" name="password" type="password" autocomplete="current-password" placeholder="Password"><button class="btn" id="ab" type="submit">Log in</button><div class="hint" id="am"></div></form></div>
@@ -468,8 +471,8 @@ function gain(n,msg){
 function hud(){
  $("st").textContent="🔥 "+S.streak;$("xp").textContent=S.xp+" XP";
  const r=S.rd;let p=0,t="No round yet · Open Games ➜ Quiz to start";
- if(r&&r.deck.length){p=r.i/r.deck.length*100;t=(S.qt?"📘 "+S.qt+" · ":"")+["","Round 1 · Multiple word","Round 2 · Multiple meaning","Round 3 · Spelling"][r.ph]+(r.sub?" (review wrong words)":"")+": "+r.i+"/"+r.deck.length+" words"}
- const rw=$("rbw");if(rw){if(r&&r.deck.length&&tab==="g"&&inQ){const o=[1,2,3].filter(k=>k!==r.ph),ic={1:"↩️",2:"🔁",3:"✍️"};rw.style.display="";[$("rb1"),$("rb2")].forEach((b,i)=>{const to=o[i];b.textContent=ic[to]+" R"+to;b.onclick=()=>{switchRound(to);rQuiz()}})}else rw.style.display="none"}
+ if(r&&r.deck.length){p=r.i/r.deck.length*100;t=(S.qt?"📘 "+S.qt+" · ":"")+["","Round 1 · Multiple word","Round 2 · Multiple meaning","Round 3 · Spelling","Round 4 · Vietnamese → word"][r.ph]+(r.sub?" (review wrong words)":"")+": "+r.i+"/"+r.deck.length+" words"}
+ const rw=$("rbw");if(rw){if(r&&r.deck.length&&tab==="g"&&inQ){const o=[1,2,3,4].filter(k=>k!==r.ph),ic={1:"↩️",2:"🔁",3:"✍️",4:"VN"};rw.style.display="";[$("rb1"),$("rb2"),$("rb3")].forEach((b,i)=>{const to=o[i];b.textContent=ic[to]+" R"+to;b.onclick=()=>{switchRound(to);rQuiz()}})}else rw.style.display="none"}
  $("pb").style.width=p+"%";$("ps").textContent=t;
 }
 function mkU(t){const u=new SpeechSynthesisUtterance(t),l=S.acc||"en-GB";u.lang=l;u.rate=S.rate||.85;try{const v=speechSynthesis.getVoices().find(x=>x.lang.replace("_","-")===l);if(v)u.voice=v}catch(e){}return u}
@@ -690,10 +693,11 @@ function rQuiz(){
  if(!S.rd||!S.rd.deck.length)newRound(1);
  const r=S.rd;
  qTok++;try{speechSynthesis.cancel()}catch(e){}
+ clearInterval(vTm);
  if(r.i>=r.deck.length)return rEnd();
  const x=byW(r.deck[r.i]);
  if(!x){r.deck.splice(r.i,1);if(r.n)r.n--;save();return rQuiz()}
- return r.ph===1?rPick(x):r.ph===2?rMean(x):rType(x);
+ return r.ph===1?rPick(x):r.ph===2?rMean(x):r.ph===4?rViet(x):rType(x);
 }
 function nextBtn(r){return `<div class="nxs"><div class="row"><button class="btn" id="nb">${r.i>=r.deck.length?"See results ➜":"Next ➜"}</button></div></div>`}
 function rPick(x){
@@ -737,6 +741,64 @@ function rMean(x){
   $("nx").innerHTML=nextBtn(r);$("nb").onclick=rQuiz;
  });
 }
+
+const VIET_TIME=12;     // ✏️ TỔNG số giây cho mỗi câu
+const VIET_HIDE=1/3;    // ✏️ phần thời gian đầu chỉ có câu hỏi, chưa hiện đáp án (1/3)
+const VIET_GAP=800;     // ✏️ ms giữa 2 đáp án sổ ra liên tiếp
+let vTm=0;
+// 3 đáp án nhiễu "khó": ưu tiên cùng nhóm Similar (cột H), cùng chủ đề, độ dài gần nhau
+function vDis(x,w){
+ const sc=z=>(grOf(x)&&grOf(z)===grOf(x)?3:0)+(tp(z)===tp(x)?1.5:0)+(Math.abs(z[0].length-x[0].length)<=2?1:0)+Math.random()*2;
+ return w.filter(z=>z[0]!==x[0]).map(z=>[sc(z),z]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(a=>a[1]);
+}
+function rViet(x){
+ const r=S.rd,w=QW();
+ const o=shuf([x].concat(vDis(x,w)));
+ const q=vi(x)||vd(x)||x[2];
+ $("v").innerHTML=`<div class="combo" style="min-height:15px;margin-bottom:2px">${combo>1?"🔥 Combo x"+combo:""}</div><div class="q"><b style="font-size:22px">${esc(q)}</b>${vi(x)&&vd(x)?`<span class="dv" style="font-size:15px;font-weight:500;color:var(--tx)">${esc(vd(x))}</span>`:""}</div><div class="bar" style="margin:10px 0 0"><i id="vtf" style="width:100%;background:var(--ac);transition:none"></i></div><div class="hint" id="vtl" style="text-align:center;margin:4px 0 0">🤔 Nghĩ trước đã…</div><div id="os">${o.map(z=>`<button class="opt vh" data-w="${esc(z[0])}">${esc(z[0])}${z[1]?`<span class="ip">${esc(z[1])}</span>`:""}</button>`).join("")}</div><div id="nx"></div>`;
+ const opts=[...document.querySelectorAll(".opt")];
+ let ans=false,shown=0,can=false;
+ const fill=$("vtf"),lab=$("vtl"),T=VIET_TIME*1000,H=T*VIET_HIDE,t0=gnow();
+ const reveal=()=>{
+  opts.forEach(z=>{z.classList.remove("vh");if(z.dataset.w===x[0])z.classList.add("ok")});
+  document.querySelector(".q").insertAdjacentHTML("beforeend",`<span class="dv" style="font-size:14px;font-weight:500;color:var(--mu)">${esc(x[2])}</span>`);
+ };
+ clearInterval(vTm);
+ vTm=setInterval(()=>{
+  if(ans||!fill.isConnected){clearInterval(vTm);return}
+  const e=gnow()-t0,left=T-e;
+  fill.style.width=Math.max(0,left/T*100)+"%";
+  // sau 1/3 thời gian: sổ từng đáp án xuống
+  while(shown<opts.length&&e>=H+shown*VIET_GAP){
+   opts[shown].classList.remove("vh");opts[shown].classList.add("vdp");shown++;
+   if(shown===1){lab.textContent="👀 Đáp án đang hiện…";fill.style.background=""}
+   if(shown===opts.length){can=true;lab.textContent=""}
+  }
+  if(left<=3000)fill.style.background="var(--no)";
+  if(left<=0){
+   clearInterval(vTm);ans=true;
+   qTok++;try{speechSynthesis.cancel()}catch(e){}
+   reveal();lab.textContent="";
+   answered(x[0],false);combo=0;save();hud();
+   toast("⏰ Time's up!");
+   speak(x[0]);
+   $("nx").innerHTML=nextBtn(r);$("nb").onclick=rQuiz;
+  }
+ },100);
+ opts.forEach(b=>b.onclick=()=>{
+  if(ans){if(b.dataset.w===x[0])speak(x[0]);return}
+  if(!can)return;                       // chưa sổ hết đáp án: chưa cho chọn
+  ans=true;clearInterval(vTm);lab.textContent="";
+  qTok++;try{speechSynthesis.cancel()}catch(e){}
+  reveal();
+  const okk=b.dataset.w===x[0];
+  answered(x[0],okk);
+  if(okk){combo++;speak(x[0]);const g=Math.min(12,5+combo);gain(g,["Correct! ","Awesome! ","Nailed it! "][combo%3]+"+"+g+" XP"+(lastWt>1?" · +"+lastWt+" 💧":""))}
+  else{b.classList.add("no");combo=0;save();hud();toast("Not quite 💪")}
+  $("nx").innerHTML=nextBtn(r);$("nb").onclick=rQuiz;
+ });
+}
+
 function rType(x){
  const r=S.rd;
  $("v").innerHTML=`<div class="combo" style="min-height:15px;margin-bottom:2px">${combo>1?"🔥 Combo x"+combo:""}</div><div class="q qq"><span class="qt">${esc(x[2])}<span class="hint" style="display:block">${x[0].length} letters</span></span><button class="sp" id="qs" title="Listen to the question">🔊</button></div><input id="ty" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type the English word…"><div class="row"><button class="btn l" id="hr" style="flex:none;padding:12px 16px">🔊</button><button class="btn" id="ck">Check</button></div><div id="nx"></div>`;
@@ -943,7 +1005,7 @@ S.gb=S.gb||{};
 let gStop=null;
 function gClean(){
  if(CRT&&tab!=="n"){CRT=0;const e=$("tl");if(e)e.classList.remove("s");clearTimeout(TT.tl)} // chỉ tắt toast dế khi rời tab Garden
- gwStash();if(gStop){try{gStop()}catch(e){}gStop=null}qTok++;
+ gwStash();if(gStop){try{gStop()}catch(e){}gStop=null}qTok++;clearInterval(vTm);
  if(!(tab==="n"&&CR.busy)){try{speechSynthesis.cancel()}catch(e){}} // dế đang đọc ở tab Garden thì đừng cắt giọng
 }
 const GAMES=[
